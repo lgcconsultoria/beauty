@@ -22,3 +22,52 @@ model lead {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
+
+model Empresa {
+  id             Int      @id @default(autoincrement())
+  razaoSocial    String
+  cnpj           String   @unique
+  email          String   @unique
+  senhaHash      String
+  saldoCreditos  Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  ofertas        Oferta[]
+  enviadas       Transacao[] @relation("transacoesEnviadas")
+  recebidas      Transacao[] @relation("transacoesRecebidas")
+}
+
+model Oferta {
+  id             Int      @id @default(autoincrement())
+  empresaId      Int
+  titulo         String
+  descricao      String
+  precoCreditos  Int
+  ativa          Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  empresa        Empresa  @relation(fields: [empresaId], references: [id], onDelete: Cascade)
+  transacoes     Transacao[]
+
+  @@index([ativa])
+  @@index([empresaId])
+}
+
+model Transacao {
+  id              Int      @id @default(autoincrement())
+  deEmpresaId     Int
+  paraEmpresaId   Int
+  ofertaId        Int?
+  valorCreditos   Int
+  descricao       String
+  createdAt       DateTime @default(now())
+
+  deEmpresa       Empresa  @relation("transacoesEnviadas",  fields: [deEmpresaId],   references: [id])
+  paraEmpresa     Empresa  @relation("transacoesRecebidas", fields: [paraEmpresaId], references: [id])
+  oferta          Oferta?  @relation(fields: [ofertaId], references: [id])
+
+  @@index([deEmpresaId])
+  @@index([paraEmpresaId])
+}
