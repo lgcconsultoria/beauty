@@ -17,8 +17,8 @@ export async function GET(request: Request) {
   }
   if (q) {
     where.OR = [
-      { titulo: { contains: q, mode: 'insensitive' } },
-      { descricao: { contains: q, mode: 'insensitive' } },
+      { titulo: { contains: q } },
+      { descricao: { contains: q } },
     ]
   }
 
